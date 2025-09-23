@@ -1,0 +1,8 @@
+Argo manda error porque no tiene permisos para crear los kinds, solución no reocmendada para prod.
+
+oc adm policy add-cluster-role-to-user cluster-admin system:serviceaccount:openshift-gitops:openshift-gitops-argocd-application-controller
+
+
+test-77b8585fdc-zwv4n
+
+test-79756596b-577tj
