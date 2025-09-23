@@ -1,0 +1,106 @@
+---
+apiVersion: tekton.dev/v1beta1
+kind: Pipeline
+metadata:
+  name: test-build
+  labels:
+    type: pipeline
+spec:
+  params:
+    - name: source-repo
+      description: source repo that contains the application code
+      type: string
+      default: git@github.com:GloriaPG/dummy-app.git
+    - name: source-branch
+      description: source branch to build from
+      default: main
+      type: string
+    - name: output-image
+      description: reference of the image that will get created
+      default: docker.io/gloriapg/test:latest
+      type: string
+    - description: Component id
+      name: component-id
+      type: string
+    - description: Namespace
+      name: namespace
+      type: string
+    - name: subdirectory
+      type: string
+      description: subdirectory to build maven application
+      default: demo/
+    - name: dockercontext
+      type: string
+      description: subdirectory to build Docker image
+      default: demo/
+  tasks:
+    - name: git-clone
+      params:
+        - name: URL
+          value: $(params.source-repo)
+        - name: REVISION
+          value: $(params.source-branch)
+      taskRef:
+        resolver: cluster
+        params:
+        - name: kind
+          value: task
+        - name: name
+          value: git-clone
+        - name: namespace
+          value: openshift-pipelines
+      workspaces:
+        - name: output
+          workspace: source-folder
+        - name: ssh-directory
+          workspace: ssh-directory
+    - name: package
+      params:
+        - name: SUBDIRECTORY
+          value: $(params.subdirectory)
+      runAfter:
+        - git-clone
+      taskRef:
+        resolver: cluster
+        params:
+        - name: kind
+          value: task
+        - name: name
+          value: maven
+        - name: namespace
+          value: openshift-pipelines
+      workspaces:
+        - name: source
+          workspace: source-folder
+        - name: maven_settings
+          workspace: maven-settings
+    - name: build-and-push
+      params:
+        - name: IMAGE
+          value: $(params.output-image)
+        - name: CONTEXT
+          value: $(params.dockercontext)
+      runAfter:
+        - package
+      taskRef:
+        name: kaniko
+      workspaces:
+        - name: source
+          workspace: source-folder
+        - name: dockerconfig
+          workspace: docker-config
+    - name: resync
+      params:
+        - name: COMPONENT_ID
+          value: $(params.component-id)
+        - name: NAMESPACE
+          value: $(params.namespace)
+      runAfter:
+        - build-and-push
+      taskRef:
+        name: resync
+  workspaces:
+    - name: source-folder
+    - name: maven-settings
+    - name: docker-config
+    - name: ssh-directory

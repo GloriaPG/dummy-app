@@ -18,6 +18,7 @@ spec:
       labels:
         app: test
         deployment: test
+        app.kubernetes.io/instance: test
     spec:
       containers:
         - name: test
