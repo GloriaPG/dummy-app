@@ -1,0 +1,22 @@
+kind: Route
+apiVersion: route.openshift.io/v1
+metadata:
+  name: test
+  namespace: pipelines-test
+  labels:
+    app: test
+    app.kubernetes.io/component: test
+    app.kubernetes.io/instance: test
+    app.kubernetes.io/name: test
+spec:
+  # host: test-pipelines-test.apps.cluster-64mw7.64mw7.sandbox5206.opentlc.com
+  to:
+    kind: Service
+    name: test
+    weight: 100
+  port:
+    targetPort: 8080-tcp
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+  wildcardPolicy: None

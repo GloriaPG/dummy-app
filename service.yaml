@@ -1,0 +1,23 @@
+kind: Service
+apiVersion: v1
+metadata:
+  name: test
+  namespace: pipelines-test
+  labels:
+    app: test
+    app.kubernetes.io/component: test
+    app.kubernetes.io/instance: test
+    app.kubernetes.io/name: test
+spec:
+  ports:
+    - name: 8080-tcp
+      protocol: TCP
+      port: 8080
+      targetPort: 8080
+  internalTrafficPolicy: Cluster
+  type: ClusterIP
+  ipFamilyPolicy: SingleStack
+  sessionAffinity: None
+  selector:
+    app: test
+    deployment: test
